@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import prisma from "@/lib/prisma";
+import prisma, { ensureDatabaseInitialized } from "@/lib/prisma";
 import {
   ORDER_STATUS_LABELS,
   ORDER_STATUS_DESCRIPTIONS,
@@ -22,6 +22,8 @@ export default async function OrderPage({
 }: OrderPageProps) {
   const { id } = await params;
   const { status: statusOverride } = await searchParams;
+
+  await ensureDatabaseInitialized();
 
   const order = await prisma.order.findUnique({
     where: { number: id },
