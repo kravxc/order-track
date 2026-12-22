@@ -53,9 +53,16 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                 {ORDER_STATUS_LABELS[displayStatus]}
               </span>
-              <span className={`text-sm ${order.paymentStatus === 'PAID' ? 'text-green-600' : 'text-amber-600'}`}>
-                {order.paymentStatus === 'PAID' ? '✓ Оплачено' : '○ Ожидает оплаты'}
-              </span>
+              {(displayStatus === 'PAID' || displayStatus === 'IN_DELIVERY' || displayStatus === 'COMPLETED') && (
+                <span className="text-sm text-green-600">
+                  ✓ Оплачено
+                </span>
+              )}
+              {(displayStatus === 'AWAITING_PAYMENT') && (
+                <span className="text-sm text-amber-600">
+                  ○ Ожидает оплаты
+                </span>
+              )}
             </div>
           </div>
 
