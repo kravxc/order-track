@@ -6,7 +6,6 @@ services:
     region: oregon
     buildCommand: bash scripts/render-build.sh
     startCommand: npm run start
-    preDeployCommand: bash scripts/render-postdeploy.sh
     envVars:
       - key: NODE_ENV
         value: production
