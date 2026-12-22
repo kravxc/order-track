@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import prisma from '@/lib/prisma'
 import { ORDER_STATUS_LABELS, ORDER_STATUS_DESCRIPTIONS, ORDER_STATUS_PROGRESS, formatPrice } from '@/lib/constants'
+import { ClockIcon } from '@/components/icons'
 
 export const dynamic = 'force-dynamic'
 export const revalidate = 0
@@ -27,13 +28,34 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
     notFound()
   }
 
-  // Override status for demo if query param provided
-  const displayStatus = statusOverride && statusOverride in ORDER_STATUS_LABELS
-    ? statusOverride as keyof typeof ORDER_STATUS_LABELS
+  // Safe status override validation for demo purposes
+  // In production, remove this or add feature flag check
+  const displayStatus = (statusOverride && ORDER_STATUS_LABELS[statusOverride as keyof typeof ORDER_STATUS_LABELS])
+    ? (statusOverride as keyof typeof ORDER_STATUS_LABELS)
     : order.status
 
-  const matchedItems = order.items.filter(item => item.status === 'MATCHED')
-  const pendingItems = order.items.filter(item => item.status === 'PENDING')
+  // Optimize: single pass through items to categorize
+  const { matched, pending } = order.items.reduce(
+    (acc, item) => {
+      if (item.status === 'MATCHED') acc.matched.push(item)
+      else if (item.status === 'PENDING') acc.pending.push(item)
+      return acc
+    },
+    { matched: [] as typeof order.items, pending: [] as typeof order.items }
+  )
+
+  const matchedItems = matched
+  const pendingItems = pending
+
+  // Determine actual payment status based on order data, not display status
+  const showPaymentStatus = order.status === 'AWAITING_PAYMENT' ||
+                           order.status === 'PAID' ||
+                           order.status === 'IN_DELIVERY' ||
+                           order.status === 'COMPLETED'
+  const isPaid = order.paymentStatus === 'PAID' ||
+                 order.status === 'PAID' ||
+                 order.status === 'IN_DELIVERY' ||
+                 order.status === 'COMPLETED'
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -53,14 +75,9 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                 {ORDER_STATUS_LABELS[displayStatus]}
               </span>
-              {(displayStatus === 'PAID' || displayStatus === 'IN_DELIVERY' || displayStatus === 'COMPLETED') && (
-                <span className="text-sm text-green-600">
-                  ✓ Оплачено
-                </span>
-              )}
-              {(displayStatus === 'AWAITING_PAYMENT') && (
-                <span className="text-sm text-amber-600">
-                  ○ Ожидает оплаты
+              {showPaymentStatus && (
+                <span className={`text-sm ${isPaid ? 'text-green-600' : 'text-amber-600'}`}>
+                  {isPaid ? '✓ Оплачено' : '○ Ожидает оплаты'}
                 </span>
               )}
             </div>
@@ -150,9 +167,7 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
                       ) : (
                         <div className="text-amber-600 text-sm">
                           <span className="inline-flex items-center gap-1">
-                            <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                              <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clipRule="evenodd" />
-                            </svg>
+                            <ClockIcon />
                             Ожидает подбора
                           </span>
                         </div>
