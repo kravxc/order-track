@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client'
+import { execSync } from 'child_process'
 
 const prismaClientSingleton = () => {
   return new PrismaClient()
@@ -23,9 +24,8 @@ export async function ensureDatabaseInitialized() {
     initPromise = (async () => {
       try {
         await prisma.$queryRaw`SELECT 1 FROM orders LIMIT 1`
-      } catch (error) {
+      } catch {
         console.log('📊 Initializing database on first run...')
-        const { execSync } = require('child_process')
 
         execSync('npx prisma db push --accept-data-loss --skip-generate', { stdio: 'inherit' })
         execSync('npx tsx prisma/seed.ts', { stdio: 'inherit' })
