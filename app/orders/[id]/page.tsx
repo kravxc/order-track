@@ -91,7 +91,7 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
                 {ORDER_STATUS_LABELS[displayStatus]}
               </span>
               {showPaymentStatus && (
-                <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${isPaid ? 'bg-gray-100 text-gray-700' : 'bg-amber-100 text-amber-800'}`}>
+                <span className={`text-sm ${isPaid ? 'text-gray-600' : 'text-amber-600'}`}>
                   {isPaid ? '✓ Оплачено' : '○ Ожидает оплаты'}
                 </span>
               )}
