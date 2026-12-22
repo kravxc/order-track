@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Order {
+  id              String        @id @default(cuid())
+  number          String        @unique
+  status          OrderStatus   @default(IN_SELECTION)
+  paymentStatus   PaymentStatus @default(UNPAID)
+  totalKopecks    Int?
+  currency        String        @default("RUB")
+
+  // Buyer information
+  buyerName       String
+  buyerInn        String
+  buyerKpp        String?
+  buyerAddress    String
+  buyerEmail      String
+
+  // Invoice
+  invoiceNumber   String?
+  invoiceFilename String?
+
+  // Relations
+  items           OrderItem[]
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id                 String      @id @default(cuid())
+  orderId            String
+  position           Int
+
+  // Client request
+  clientName         String
+  quantity           Int
+  unit               String
+
+  // Supplier match
+  supplierName       String?
+  supplierSku        String?
+  unitPriceKopecks   Int?
+  lineTotalKopecks   Int?
+  shippingEta        String?
+  status             ItemStatus  @default(PENDING)
+
+  // Relations
+  order              Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
+
+  @@map("order_items")
+  @@index([orderId])
+}
+
+enum OrderStatus {
+  RECEIVED          // Получена
+  IN_SELECTION      // В подборе
+  READY_FOR_APPROVAL // Готово к согласованию
+  APPROVED          // Согласовано
+  AWAITING_PAYMENT  // Ожидает оплаты
+  PAID              // Оплачено
+  IN_DELIVERY       // В доставке
+  COMPLETED         // Завершено
+  CANCELLED         // Отменено
+}
+
+enum PaymentStatus {
+  UNPAID
+  PAID
+  PARTIALLY_PAID
+}
+
+enum ItemStatus {
+  PENDING      // Ожидает подбора
+  MATCHED      // Товар подобран
+  UNAVAILABLE  // Недоступен
+}
