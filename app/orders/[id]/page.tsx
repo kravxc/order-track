@@ -7,10 +7,12 @@ export const revalidate = 0
 
 interface OrderPageProps {
   params: Promise<{ id: string }>
+  searchParams: Promise<{ status?: string }>
 }
 
-export default async function OrderPage({ params }: OrderPageProps) {
+export default async function OrderPage({ params, searchParams }: OrderPageProps) {
   const { id } = await params
+  const { status: statusOverride } = await searchParams
 
   const order = await prisma.order.findUnique({
     where: { number: id },
@@ -24,6 +26,11 @@ export default async function OrderPage({ params }: OrderPageProps) {
   if (!order) {
     notFound()
   }
+
+  // Override status for demo if query param provided
+  const displayStatus = statusOverride && statusOverride in ORDER_STATUS_LABELS
+    ? statusOverride as keyof typeof ORDER_STATUS_LABELS
+    : order.status
 
   const matchedItems = order.items.filter(item => item.status === 'MATCHED')
   const pendingItems = order.items.filter(item => item.status === 'PENDING')
@@ -44,7 +51,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
             </div>
             <div className="flex flex-col items-start sm:items-end gap-2">
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
-                {ORDER_STATUS_LABELS[order.status]}
+                {ORDER_STATUS_LABELS[displayStatus]}
               </span>
               <span className={`text-sm ${order.paymentStatus === 'PAID' ? 'text-green-600' : 'text-amber-600'}`}>
                 {order.paymentStatus === 'PAID' ? '✓ Оплачено' : '○ Ожидает оплаты'}
@@ -56,16 +63,16 @@ export default async function OrderPage({ params }: OrderPageProps) {
           <div className="mt-6">
             <div className="flex justify-between text-xs text-gray-600 mb-2">
               <span>Прогресс обработки</span>
-              <span>{ORDER_STATUS_PROGRESS[order.status]}%</span>
+              <span>{ORDER_STATUS_PROGRESS[displayStatus]}%</span>
             </div>
             <div className="w-full bg-gray-200 rounded-full h-2">
               <div
                 className="bg-blue-600 h-2 rounded-full transition-all duration-500"
-                style={{ width: `${ORDER_STATUS_PROGRESS[order.status]}%` }}
+                style={{ width: `${ORDER_STATUS_PROGRESS[displayStatus]}%` }}
               />
             </div>
             <p className="text-sm text-gray-600 mt-2">
-              {ORDER_STATUS_DESCRIPTIONS[order.status]}
+              {ORDER_STATUS_DESCRIPTIONS[displayStatus]}
             </p>
           </div>
         </div>
@@ -218,7 +225,7 @@ export default async function OrderPage({ params }: OrderPageProps) {
               <a
                 key={key}
                 href={`?status=${key}`}
-                className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50"
+                className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-50 text-gray-900 no-underline"
               >
                 {label}
               </a>
