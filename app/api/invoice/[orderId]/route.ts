@@ -7,14 +7,12 @@ interface RouteParams {
   params: Promise<{ orderId: string }>
 }
 
-// Allowlist of valid invoice filenames
 const VALID_INVOICES = ['invoice-demo.pdf']
 
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
     const { orderId } = await params
 
-    // Validate orderId length to prevent DoS
     if (!orderId || orderId.length > 100) {
       return NextResponse.json(
         { error: 'Invalid order ID' },
@@ -22,7 +20,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    // Verify order exists
     const order = await prisma.order.findUnique({
       where: { number: orderId },
     })
@@ -34,7 +31,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    // Security: Validate filename against allowlist to prevent path traversal
     if (!VALID_INVOICES.includes(order.invoiceFilename)) {
       return NextResponse.json(
         { error: 'Invalid invoice file' },
@@ -42,12 +38,10 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       )
     }
 
-    // Read PDF file from materials directory with path sanitization
     const materialsDir = resolve(process.cwd(), '..', 'materials')
     const safeFilename = basename(order.invoiceFilename)
     const pdfPath = join(materialsDir, safeFilename)
 
-    // Double-check resolved path is within materials directory
     if (!pdfPath.startsWith(materialsDir)) {
       return NextResponse.json(
         { error: 'Invalid file path' },
@@ -57,7 +51,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
 
     const pdfBuffer = await readFile(pdfPath)
 
-    // Return PDF with proper headers (sanitize filename in header)
     const safeHeaderFilename = safeFilename.replace(/[^a-zA-Z0-9.-]/g, '_')
     return new NextResponse(pdfBuffer, {
       headers: {
@@ -66,7 +59,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       },
     })
   } catch (error) {
-    // Don't expose internal paths in production
     if (process.env.NODE_ENV === 'development') {
       console.error('Error downloading invoice:', error)
     }

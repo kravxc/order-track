@@ -3,11 +3,9 @@ import { PrismaClient, OrderStatus, PaymentStatus, ItemStatus } from '@prisma/cl
 const prisma = new PrismaClient()
 
 async function main() {
-  // Clear existing data
   await prisma.orderItem.deleteMany()
   await prisma.order.deleteMany()
 
-  // Create order from materials/order.json
   const order = await prisma.order.create({
     data: {
       number: '853933',

@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: order-matching-system
+    runtime: node
+    plan: free
+    region: oregon
+    buildCommand: bash scripts/render-build.sh
+    startCommand: npm run start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: order-matching-db
+          property: connectionString
+    autoDeploy: true
+
+databases:
+  - name: order-matching-db
+    plan: free
+    databaseName: order_matching
+    user: order_user
+    region: oregon
+    postgresMajorVersion: 16

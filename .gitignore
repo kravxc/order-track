@@ -40,3 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 postgres_data
+
+# AI assistants
+.cursor/
+.agents/
+.devin/
+.claude/
