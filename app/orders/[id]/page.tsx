@@ -118,13 +118,13 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
             <table className="w-full text-sm">
               <thead className="bg-gray-50 border-y border-gray-200">
                 <tr>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">№</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700 whitespace-nowrap">№</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Запрос клиента</th>
                   <th className="px-4 py-3 text-left font-medium text-gray-700">Предложение поставщика</th>
-                  <th className="px-4 py-3 text-right font-medium text-gray-700">Кол-во</th>
-                  <th className="px-4 py-3 text-right font-medium text-gray-700">Цена</th>
-                  <th className="px-4 py-3 text-right font-medium text-gray-700">Сумма</th>
-                  <th className="px-4 py-3 text-left font-medium text-gray-700">Срок</th>
+                  <th className="px-4 py-3 text-right font-medium text-gray-700 whitespace-nowrap">Кол-во</th>
+                  <th className="px-4 py-3 text-right font-medium text-gray-700 whitespace-nowrap">Цена</th>
+                  <th className="px-4 py-3 text-right font-medium text-gray-700 whitespace-nowrap">Сумма</th>
+                  <th className="px-4 py-3 text-left font-medium text-gray-700 whitespace-nowrap">Срок</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-200">
@@ -151,13 +151,13 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
                         </div>
                       )}
                     </td>
-                    <td className="px-4 py-4 text-right text-gray-900">
+                    <td className="px-4 py-4 text-right text-gray-900 whitespace-nowrap">
                       {item.quantity} {item.unit}
                     </td>
-                    <td className="px-4 py-4 text-right text-gray-900">
+                    <td className="px-4 py-4 text-right text-gray-900 whitespace-nowrap">
                       {formatPrice(item.unitPriceKopecks)}
                     </td>
-                    <td className="px-4 py-4 text-right font-medium text-gray-900">
+                    <td className="px-4 py-4 text-right font-medium text-gray-900 whitespace-nowrap">
                       {formatPrice(item.lineTotalKopecks)}
                     </td>
                     <td className="px-4 py-4 text-xs text-gray-600">
