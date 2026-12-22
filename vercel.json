@@ -1,0 +1,8 @@
+{
+  "name": "order-cabinet",
+  "version": "1.0.0",
+  "description": "Кабинет покупателя торговой компании",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
