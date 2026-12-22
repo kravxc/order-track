@@ -54,7 +54,7 @@
 ## Быстрый старт
 
 ### Требования
-- Node.js 18+ 
+- Node.js 20.9.0+ 
 - Docker Desktop
 - npm или yarn
 
