@@ -27,13 +27,34 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
     notFound()
   }
 
-  // Override status for demo if query param provided
-  const displayStatus = statusOverride && statusOverride in ORDER_STATUS_LABELS
-    ? statusOverride as keyof typeof ORDER_STATUS_LABELS
+  // Safe status override validation for demo purposes
+  // In production, remove this or add feature flag check
+  const displayStatus = (statusOverride && ORDER_STATUS_LABELS[statusOverride as keyof typeof ORDER_STATUS_LABELS])
+    ? (statusOverride as keyof typeof ORDER_STATUS_LABELS)
     : order.status
 
-  const matchedItems = order.items.filter(item => item.status === 'MATCHED')
-  const pendingItems = order.items.filter(item => item.status === 'PENDING')
+  // Optimize: single pass through items to categorize
+  const { matched, pending } = order.items.reduce(
+    (acc, item) => {
+      if (item.status === 'MATCHED') acc.matched.push(item)
+      else if (item.status === 'PENDING') acc.pending.push(item)
+      return acc
+    },
+    { matched: [] as typeof order.items, pending: [] as typeof order.items }
+  )
+
+  const matchedItems = matched
+  const pendingItems = pending
+
+  // Determine actual payment status based on order data, not display status
+  const showPaymentStatus = order.status === 'AWAITING_PAYMENT' ||
+                           order.status === 'PAID' ||
+                           order.status === 'IN_DELIVERY' ||
+                           order.status === 'COMPLETED'
+  const isPaid = order.paymentStatus === 'PAID' ||
+                 order.status === 'PAID' ||
+                 order.status === 'IN_DELIVERY' ||
+                 order.status === 'COMPLETED'
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -53,14 +74,9 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
               <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
                 {ORDER_STATUS_LABELS[displayStatus]}
               </span>
-              {(displayStatus === 'PAID' || displayStatus === 'IN_DELIVERY' || displayStatus === 'COMPLETED') && (
-                <span className="text-sm text-green-600">
-                  ✓ Оплачено
-                </span>
-              )}
-              {(displayStatus === 'AWAITING_PAYMENT') && (
-                <span className="text-sm text-amber-600">
-                  ○ Ожидает оплаты
+              {showPaymentStatus && (
+                <span className={`text-sm ${isPaid ? 'text-green-600' : 'text-amber-600'}`}>
+                  {isPaid ? '✓ Оплачено' : '○ Ожидает оплаты'}
                 </span>
               )}
             </div>
