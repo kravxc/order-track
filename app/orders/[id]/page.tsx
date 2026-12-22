@@ -57,6 +57,23 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
                  order.status === 'IN_DELIVERY' ||
                  order.status === 'COMPLETED'
 
+  // Status badge color based on status type
+  const getStatusColor = (status: keyof typeof ORDER_STATUS_LABELS) => {
+    switch (status) {
+      case 'CANCELLED':
+        return 'bg-red-100 text-red-800'
+      case 'AWAITING_PAYMENT':
+        return 'bg-amber-100 text-amber-800'
+      case 'PAID':
+      case 'COMPLETED':
+        return 'bg-green-100 text-green-800'
+      case 'IN_DELIVERY':
+        return 'bg-green-100 text-green-800'
+      default:
+        return 'bg-blue-100 text-blue-800'
+    }
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -72,7 +89,7 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
               </p>
             </div>
             <div className="flex flex-col items-start sm:items-end gap-2">
-              <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800">
+              <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${getStatusColor(displayStatus)}`}>
                 {ORDER_STATUS_LABELS[displayStatus]}
               </span>
               {showPaymentStatus && (
