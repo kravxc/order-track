@@ -60,15 +60,13 @@ export default async function OrderPage({ params, searchParams }: OrderPageProps
   // Status badge color based on status type
   const getStatusColor = (status: keyof typeof ORDER_STATUS_LABELS) => {
     switch (status) {
-      case 'CANCELLED':
-        return 'bg-red-100 text-red-800'
       case 'AWAITING_PAYMENT':
         return 'bg-amber-100 text-amber-800'
       case 'PAID':
-      case 'COMPLETED':
-        return 'bg-green-100 text-green-800'
       case 'IN_DELIVERY':
-        return 'bg-green-100 text-green-800'
+      case 'COMPLETED':
+      case 'CANCELLED':
+        return 'bg-gray-100 text-gray-700'
       default:
         return 'bg-blue-100 text-blue-800'
     }
